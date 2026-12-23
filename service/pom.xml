@@ -23,6 +23,7 @@
 		<module>ai-framework/rag</module>
 		<module>ai-framework/langchain4j</module>
 		<module>ai-framework/agent</module>
+		<module>ai-framework/general-agent</module>
 	</modules>
 
 	<properties>

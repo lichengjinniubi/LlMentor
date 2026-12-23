@@ -1,0 +1,43 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: general-agent
+
+  # 本地调试密钥从 .env 读取（.env 已被 .gitignore 忽略），仓库只保留占位默认值
+  config:
+    import: optional:file:.env[.properties];optional:file:ai-framework/general-agent/.env[.properties]
+
+  # 硅基流动（OpenAI 兼容协议）大模型配置，与 agent 模块保持一致
+  # base-url + starter 默认的 /v1/chat/completions 路径 = 硅基流动端点，无需改 completions-path
+  # 本地调试默认用免费模型 Qwen/Qwen2.5-7B-Instruct（支持 function call），
+  # Key 通过 .env 的 SILICONFLOW_API_KEY 注入，换模型改 .env 即可
+  ai:
+    openai:
+      base-url: ${SILICONFLOW_BASE_URL:https://api.siliconflow.cn}
+      api-key: ${SILICONFLOW_API_KEY:}
+      chat:
+        options:
+          model: ${SILICONFLOW_MODEL:Qwen/Qwen2.5-7B-Instruct}
+          temperature: 0.7
+
+# 手搓 SimpleReactAgent 的可调参数（通过 .env 覆盖）
+general-agent:
+  # ReAct 循环最大迭代轮次：>0 生效；<=0 表示不限轮次
+  max-rounds: ${GENERAL_AGENT_MAX_ROUNDS:15}
+  # 注入给 Agent 的用户自定义系统提示词（会拼接在 ReAct 框架提示词之后）
+  system-prompt: "你是一个专业的研究分析助手，请基于工具返回的数据给出严谨、完整的分析。"
+  # 反思机制（ReflectionAgent）参数
+  reflection:
+    # 最大反思轮次：1=只评估不重试；2=首次不达标带反馈重答一轮，仍不达标强制输出（默认 2，对应教程演示场景）
+    max-rounds: ${GENERAL_AGENT_REFLECTION_MAX_ROUNDS:2}
+  # Plan & Execute（PlanExecuteAgent）参数
+  plan:
+    # 最大迭代轮次：规划→执行→批判循环的上限，达到后强制收口总结（默认 3，对应教程演示场景）
+    max-rounds: ${GENERAL_PLAN_MAX_ROUNDS:3}
+    # 单个工具任务的最大重试次数（执行阶段叠加重试机制，默认 2）
+    max-tool-retries: ${GENERAL_PLAN_MAX_TOOL_RETRIES:2}
+    # 上下文压缩触发阈值（字符数）：超过则先做状态裁剪再进入下一轮迭代
+    # （默认 1000 为教程演示值，方便观察压缩日志；实际需根据模型能力调大）
+    context-char-limit: ${GENERAL_PLAN_CONTEXT_CHAR_LIMIT:1000}
