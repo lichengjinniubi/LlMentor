@@ -1,14 +1,14 @@
 package com.ai.generalagent.agent.hitl;
 
-import java.util.List;
-import java.util.Map;
-
 /**
- * Agent 一次调用的最终结果（教程同款代码，sealed 密封接口限定只有 2 个实现类）。
+ * Agent 一次调用的最终结果。
  *
- * <p>sealed + permits 是 HITL 结果建模的关键：调用方拿到 AgentResult 后
- * 只需处理「完成」与「中断」两种形态，编译器保证没有第三种可能——
- * pattern match 穷尽所有分支，新增形态必须显式改这里。
+ * <p>HITL 结果建模：调用方拿到 AgentResult 后只需处理「完成」（AgentFinished）
+ * 与「中断」（AgentInterrupted）两种形态，调用方通过 instanceof 分支处理。
+ *
+ * <p>注：教程原版使用 sealed + permits 密封接口（编译器保证穷尽性），
+ * 因 IDEA 原生构建的注解处理器（Lombok）对 sealed 语法存在版本兼容问题
+ * （No enum constant Modifier.SEALED），此处改为普通接口，运行行为完全一致。
  */
-public sealed interface AgentResult permits AgentFinished, AgentInterrupted {
+public interface AgentResult {
 }
